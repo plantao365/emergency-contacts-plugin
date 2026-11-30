@@ -6,7 +6,7 @@ Quem acionar em incidente, por equipe. É também o **plugin de referência** do
 
 ## O que ele faz
 
-- Tela **Contatos** no menu, com listagem e formulário (gestor cria, edita e exclui; membro e convidado consultam, sem as observações).
+- Tela **Contatos** no menu, com listagem e formulário; o que cada papel faz depende das [permissões](#permissões) que receber.
 - Seção "Contatos de emergência" no Perfil (slot `profile.sections`).
 - E-mail com os contatos para quem entra na equipe (evento `team.member_added`).
 - Marca para revisão os contatos sem edição no prazo configurado: na ativação do plugin e, depois, a cada 6 horas.
@@ -14,10 +14,24 @@ Quem acionar em incidente, por equipe. É também o **plugin de referência** do
 
 ## Requisitos
 
-- Plantão365 com o kernel de plugins (contrato `^1.1.0`).
+- Plantão365 com o kernel de plugins (contrato `^2.0.0`, o das permissões por papel).
 - Node 22 ou mais novo.
 
 > O kernel de plugins ainda está em desenvolvimento na branch `feat/microkernel-plugins` do Plantão365 e sai na versão 2.0.0.
+
+## Permissões
+
+O plugin declara cinco permissões no manifesto; o kernel as publica com o prefixo `emergency-contacts.` no cadastro de papéis. **Declarar não concede acesso**: só o Admin as recebe sozinho, então depois de instalar atribua-as aos papéis que devem usar o plugin.
+
+| Permissão                             | Libera                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------- |
+| `emergency-contacts.contact:view`     | Menu e lista de contatos, e a seção no Perfil (convidado também, se o papel tiver) |
+| `emergency-contacts.contact:view-notes` | Campo de observações na lista                                               |
+| `emergency-contacts.contact:create`   | Botão "Novo contato" e a tela de cadastro                                     |
+| `emergency-contacts.contact:edit`     | Tela de edição e salvar alterações                                            |
+| `emergency-contacts.contact:delete`   | Botão Excluir no formulário de edição                                         |
+
+Para reproduzir o comportamento da versão anterior: Gestor com as cinco; Membro e Convidado com `contact:view`.
 
 ## Instalar na sua instância
 
@@ -57,7 +71,7 @@ Depois do install, um gestor habilita o plugin em **Configuração › Plugins**
 
 ## SDKs
 
-O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Quando o Plantão365 publicar os dois no GitHub Packages, troque as dependências `file:vendor/...` pela versão publicada.
+O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Os `.tgz` atuais foram gerados da branch `feat/plugin-permissions` do Plantão365 (contrato 2.0.0, ainda sem release) e devem ser refeitos a partir da versão publicada. Quando o Plantão365 publicar os dois no GitHub Packages, troque as dependências `file:vendor/...` pela versão publicada.
 
 Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/app/wiki/Plugins-Guia-do-Autor).
 

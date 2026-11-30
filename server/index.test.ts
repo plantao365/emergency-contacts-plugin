@@ -1,4 +1,5 @@
 import type { PluginContext, PluginJob } from '@plantao365/plugin-sdk';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import plugin from './index.js';
 
@@ -24,16 +25,17 @@ async function activate(settings: Record<string, unknown>) {
   };
   const info = vi.fn();
   const get = vi.fn();
+  const requirePermission = vi.fn((...keys: string[]) => ({ guard: keys }));
   await plugin.setup({
     settings,
     router: { get, post: vi.fn(), put: vi.fn(), delete: vi.fn() },
-    auth: { requireAuth: vi.fn(), requireRole: vi.fn() },
+    auth: { requireAuth: vi.fn(), requirePermission },
     events: { subscribe: vi.fn() },
     jobs: { register: (job: PluginJob) => jobs.push(job) },
     withSchema: (fn: (t: unknown) => unknown) => Promise.resolve(fn(tx)),
     logger: { info },
   } as unknown as PluginContext);
-  return { queries, jobs, info, get };
+  return { queries, jobs, info, get, requirePermission };
 }
 
 describe('revisão de contatos', () => {
@@ -50,18 +52,42 @@ describe('revisão de contatos', () => {
 
 describe('GET /contacts', () => {
   it.each([
-    ['manager', true],
-    ['member', false],
-    ['guest', false],
-  ])('%s recebe as observações: %s', async (role, sees) => {
+    ['com contact:view-notes', ['emergency-contacts.contact:view-notes'], true],
+    ['só com contact:view', ['emergency-contacts.contact:view'], false],
+  ])('%s: recebe as observações: %s', async (_, permissions, sees) => {
     const { get } = await activate({});
     const handler = get.mock.calls.find(([path]) => path === '/contacts')!.at(-1);
-    const vars: Record<string, unknown> = { teamId: 't1', user: { role } };
+    const vars: Record<string, unknown> = { teamId: 't1', user: { permissions } };
     const { contacts } = await handler({
       get: (key: string) => vars[key],
       json: (body: unknown) => body,
     });
     expect(contacts[0].name).toBe(ROW.name);
     expect('notes' in contacts[0]).toBe(sees);
+  });
+});
+
+describe('permissões das rotas', () => {
+  it('cada rota exige a permissão declarada no manifesto, com o prefixo do plugin', async () => {
+    const { get, requirePermission } = await activate({});
+    const manifest = JSON.parse(readFileSync(new URL('../plantao365.plugin.json', import.meta.url), 'utf8')) as {
+      id: string;
+      permissions: { resource: string; action: string }[];
+    };
+    const declared = manifest.permissions.map((p) => `${manifest.id}.${p.resource}:${p.action}`);
+    const used = requirePermission.mock.calls.map(([key]) => key);
+    // list, view-notes (dentro do handler), create, edit (get/put), delete
+    expect(used.sort()).toEqual(
+      [
+        'emergency-contacts.contact:view',
+        'emergency-contacts.contact:create',
+        'emergency-contacts.contact:edit',
+        'emergency-contacts.contact:edit',
+        'emergency-contacts.contact:delete',
+      ].sort(),
+    );
+    for (const key of used) expect(declared).toContain(key);
+    expect(declared).toContain('emergency-contacts.contact:view-notes');
+    expect(get).toHaveBeenCalledTimes(2);
   });
 });

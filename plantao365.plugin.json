@@ -3,8 +3,40 @@
   "name": "Contatos de emergência",
   "version": "1.1.0",
   "description": "Quem acionar em incidente, por equipe. Plugin de referência do kernel.",
-  "kernelApi": "^1.1.0",
+  "kernelApi": "^2.0.0",
   "guestReadPaths": ["/contacts"],
+  "permissions": [
+    {
+      "resource": "contact",
+      "action": "view",
+      "label": "Ver contatos",
+      "description": "Ver a lista de contatos de emergência da equipe."
+    },
+    {
+      "resource": "contact",
+      "action": "view-notes",
+      "label": "Ver observações dos contatos",
+      "description": "Ver o campo de observações na lista de contatos."
+    },
+    {
+      "resource": "contact",
+      "action": "create",
+      "label": "Criar contato",
+      "description": "Cadastrar um contato de emergência."
+    },
+    {
+      "resource": "contact",
+      "action": "edit",
+      "label": "Editar contato",
+      "description": "Alterar os dados de um contato de emergência."
+    },
+    {
+      "resource": "contact",
+      "action": "delete",
+      "label": "Excluir contato",
+      "description": "Excluir um contato de emergência."
+    }
+  ],
   "settingsSchema": {
     "type": "object",
     "properties": {

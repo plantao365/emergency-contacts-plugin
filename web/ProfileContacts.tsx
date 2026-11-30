@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { api, FormSection } from '@plantao365/web-sdk';
-import { apiPath, type Contact } from './types';
+import { api, FormSection, usePermissions } from '@plantao365/web-sdk';
+import { apiPath, PERMISSION, type Contact } from './types';
 
-/** Slot `profile.sections`: os contatos da equipe ativa, só leitura. */
+/** Slot `profile.sections`: os contatos da equipe ativa, só leitura e só com `contact:view`. */
 export function ProfileContacts() {
+  const canView = usePermissions().can(PERMISSION.view);
   const [items, setItems] = useState<Contact[] | null>(null);
 
   useEffect(() => {
+    if (!canView) return;
     const controller = new AbortController();
     api
       .get<{ contacts: Contact[] }>(apiPath('/contacts'), controller.signal)
@@ -14,9 +16,9 @@ export function ProfileContacts() {
       // Falha aqui não deve atrapalhar o perfil: a seção só não aparece.
       .catch(() => undefined);
     return () => controller.abort();
-  }, []);
+  }, [canView]);
 
-  if (items === null) return null;
+  if (!canView || items === null) return null;
   return (
     <FormSection
       title="Contatos de emergência"

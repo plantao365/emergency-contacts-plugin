@@ -8,13 +8,21 @@ export const CONTACTS_PATH = `/ext/${PLUGIN_ID}`;
 export const CONTACTS_NEW_PATH = `${CONTACTS_PATH}/new`;
 export const contactPath = (id: string) => `${CONTACTS_PATH}/${id}`;
 
+/** Permissões declaradas em plantao365.plugin.json (o kernel prefixa com o id do plugin). */
+export const PERMISSION = {
+  view: `${PLUGIN_ID}.contact:view`,
+  create: `${PLUGIN_ID}.contact:create`,
+  edit: `${PLUGIN_ID}.contact:edit`,
+  delete: `${PLUGIN_ID}.contact:delete`,
+} as const;
+
 export interface Contact {
   id: string;
   teamId: string;
   name: string;
   phone: string;
   role: string;
-  /** A listagem só traz o campo para o gestor. */
+  /** A listagem só traz o campo para quem tem `contact:view-notes`. */
   notes?: string;
   needsReview: boolean;
   reviewedAt: string;

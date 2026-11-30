@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { registerWebSdk, type Role } from '@plantao365/web-sdk';
+import { registerWebSdk, type PermissionRequirement } from '@plantao365/web-sdk';
 import { ContactForm } from './ContactForm';
 import { ContactsList } from './ContactsList';
 import { ProfileContacts } from './ProfileContacts';
-import type { Contact } from './types';
+import { PERMISSION, type Contact } from './types';
 
 const contact = (id: string, name: string, over: Partial<Contact> = {}): Contact => ({
   id,
@@ -27,8 +27,12 @@ const DBA = contact('c2', 'DBA de sobreaviso', { role: 'Banco', needsReview: tru
 
 class NotFound extends Error {}
 
-/** Host falso: api e papel registrados no web-sdk, como o app faz. */
-function setupHost(role: Role, routes: Record<string, unknown>) {
+/** Papéis de teste: as permissões que cada um recebeu (declarar não concede acesso). */
+const EDITOR = Object.values(PERMISSION);
+const READER = [PERMISSION.view];
+
+/** Host falso: api e permissões registradas no web-sdk, como o app faz. */
+function setupHost(permissions: string[], routes: Record<string, unknown>) {
   const calls: [string, string, unknown?][] = [];
   const reply = <T,>(method: string, path: string, body?: unknown): Promise<T> => {
     calls.push([method, path, body]);
@@ -46,9 +50,13 @@ function setupHost(role: Role, routes: Record<string, unknown>) {
     },
     toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() },
     useActiveTeam: () => ({ id: 't1', name: 'Infra' }),
-    useRole: () => role,
+    usePermissions: () => ({
+      permissions,
+      can: (requirement: PermissionRequirement) =>
+        [requirement].flat().some((key) => permissions.includes(key)),
+    }),
   });
-  return { writes: () => calls.filter(([m]) => m !== 'GET') };
+  return { calls, writes: () => calls.filter(([m]) => m !== 'GET') };
 }
 
 const API = '/api/extensions/emergency-contacts';
@@ -69,8 +77,8 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe('listagem de contatos', () => {
-  it('gestor vê CTA e Editar; busca sem acento e filtra os a revisar', async () => {
-    setupHost('manager', { [`GET ${API}/contacts`]: { contacts: [NOC, DBA] } });
+  it('quem edita e cria vê CTA e Editar; busca sem acento e filtra os a revisar', async () => {
+    setupHost(EDITOR, { [`GET ${API}/contacts`]: { contacts: [NOC, DBA] } });
     const user = userEvent.setup();
     renderAt('/ext/emergency-contacts');
     const table = await screen.findByRole('table', { name: 'Contatos de emergência' });
@@ -86,8 +94,8 @@ describe('listagem de contatos', () => {
     expect(within(table).getAllByRole('row').slice(1)[0]!.textContent).toContain('DBA');
   });
 
-  it('membro só consulta: sem CTA nem Editar', async () => {
-    setupHost('member', { [`GET ${API}/contacts`]: { contacts: [NOC] } });
+  it('só com contact:view: sem CTA nem Editar', async () => {
+    setupHost(READER, { [`GET ${API}/contacts`]: { contacts: [NOC] } });
     renderAt('/ext/emergency-contacts');
     await screen.findByRole('table', { name: 'Contatos de emergência' });
     expect(screen.queryByRole('link', { name: 'Novo contato' })).toBeNull();
@@ -95,7 +103,7 @@ describe('listagem de contatos', () => {
   });
 
   it('vazio mostra o EmptyState com o CTA, sem barra de filtro', async () => {
-    setupHost('manager', { [`GET ${API}/contacts`]: { contacts: [] } });
+    setupHost(EDITOR, { [`GET ${API}/contacts`]: { contacts: [] } });
     renderAt('/ext/emergency-contacts');
     expect(await screen.findByText(/Nenhum contato de emergência/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Novo contato' })).toBeTruthy();
@@ -105,7 +113,7 @@ describe('listagem de contatos', () => {
 
 describe('formulário de contato', () => {
   it('valida no cliente e cria', async () => {
-    const host = setupHost('manager', { [`GET ${API}/contacts`]: { contacts: [] } });
+    const host = setupHost(EDITOR, { [`GET ${API}/contacts`]: { contacts: [] } });
     const user = userEvent.setup();
     renderAt('/ext/emergency-contacts/new');
     await user.click(await screen.findByRole('button', { name: 'Salvar' }));
@@ -131,7 +139,7 @@ describe('formulário de contato', () => {
   });
 
   it('edita e exclui só após confirmar', async () => {
-    const host = setupHost('manager', {
+    const host = setupHost(EDITOR, {
       [`GET ${API}/contacts/c1`]: { contact: NOC },
       [`GET ${API}/contacts`]: { contacts: [] },
     });
@@ -149,7 +157,7 @@ describe('formulário de contato', () => {
   });
 
   it('contato inexistente mostra a mensagem e volta para a listagem', async () => {
-    setupHost('manager', {
+    setupHost(EDITOR, {
       [`GET ${API}/contacts/zz`]: new NotFound('Contato não encontrado.'),
       [`GET ${API}/contacts`]: { contacts: [] },
     });
@@ -161,9 +169,38 @@ describe('formulário de contato', () => {
   });
 });
 
+describe('permissões do papel', () => {
+  it('sem contact:delete o formulário de edição não oferece Excluir', async () => {
+    setupHost([PERMISSION.view, PERMISSION.edit], {
+      [`GET ${API}/contacts/c1`]: { contact: NOC },
+    });
+    renderAt('/ext/emergency-contacts/c1');
+    await screen.findByLabelText('Telefone');
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Excluir' })).toBeNull();
+  });
+
+  it('só com contact:create a listagem mostra o CTA, mas não Editar', async () => {
+    setupHost([PERMISSION.view, PERMISSION.create], {
+      [`GET ${API}/contacts`]: { contacts: [NOC] },
+    });
+    renderAt('/ext/emergency-contacts');
+    await screen.findByRole('table', { name: 'Contatos de emergência' });
+    expect(screen.getByRole('link', { name: 'Novo contato' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Editar/ })).toBeNull();
+  });
+});
+
 describe('slot profile.sections', () => {
+  it('sem contact:view a seção some e a API nem é chamada', () => {
+    const host = setupHost([], {});
+    render(<ProfileContacts />);
+    expect(screen.queryByText('Contatos de emergência')).toBeNull();
+    expect(host.calls).toEqual([]);
+  });
+
   it('lista os contatos da equipe só para leitura', async () => {
-    setupHost('member', { [`GET ${API}/contacts`]: { contacts: [NOC] } });
+    setupHost(READER, { [`GET ${API}/contacts`]: { contacts: [NOC] } });
     render(<ProfileContacts />);
     expect(await screen.findByText('Plantão NOC')).toBeTruthy();
     expect(screen.getByText('+55 11 4000-1234')).toBeTruthy();
