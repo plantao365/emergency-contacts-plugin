@@ -21,7 +21,7 @@ Quem acionar em incidente, por equipe. É também o **plugin de referência** do
 
 ## Permissões
 
-O plugin declara cinco permissões no manifesto; o kernel as publica com o prefixo `emergency-contacts.` no cadastro de papéis. **Declarar não concede acesso**: só o Admin as recebe sozinho, então depois de instalar atribua-as aos papéis que devem usar o plugin.
+O plugin declara cinco permissões no manifesto; o kernel as publica com o prefixo `emergency-contacts.` no cadastro de papéis. **Declarar não concede acesso**: só o Admin as recebe sozinho, então depois de instalar atribua-as aos papéis que devem usar o plugin, em **Configuração › Papéis** (veja [Papéis e permissões](https://github.com/plantao365/app/wiki/Papeis-e-Permissoes)).
 
 | Permissão                             | Libera                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------- |
@@ -33,11 +33,16 @@ O plugin declara cinco permissões no manifesto; o kernel as publica com o prefi
 
 Para reproduzir o comportamento da versão anterior: Gestor com as cinco; Membro e Convidado com `contact:view`.
 
+- As permissões valem na **equipe ativa** do usuário.
+- O convidado só lê (`guestReadPaths`: `/contacts`) e ainda precisa de `contact:view` no papel dele.
+- Atualizar o plugin remove dos papéis as permissões que a versão nova deixou de declarar.
+- Vindo da 1.x (papéis fixos Gestor/Membro)? Veja a [migração do SDK](https://github.com/plantao365/app/wiki/Plugins-Migracao-do-SDK).
+
 ## Instalar na sua instância
 
 Cada instância só aceita pacotes assinados por uma chave que ela confia. Antes de instalar, cadastre a chave pública do publicador em **Configuração › Plugins › Chaves** (ou em `PLUGIN_PUBLIC_KEYS`).
 
-Baixe o `.p365` e o `.p365.sig` do [último release](https://github.com/plantao365/plugin-emergency-contacts/releases/latest) e envie os dois em **Instalados › Instalar de arquivo**. Troque `<versão>` abaixo pela versão do arquivo.
+Baixe o `.p365` e o `.p365.sig` do [último release](https://github.com/plantao365/plugin-emergency-contacts/releases/latest) e envie os dois em **Configuração › Plugins › Instalados › Instalar de arquivo**; o aviso de risco pede confirmação e **Habilitar após instalar** já ativa o plugin. Qualquer gestor da instância pode instalar. Troque `<versão>` abaixo pela versão do arquivo.
 
 Os mesmos arquivos também estão no [GitHub Packages](https://github.com/plantao365/plugin-emergency-contacts/pkgs/npm/plugin-emergency-contacts). O registro exige um token com `read:packages` no `~/.npmrc` (`//npm.pkg.github.com/:_authToken=SEU_TOKEN`):
 
@@ -55,7 +60,17 @@ npx plantao-plugin install emergency-contacts-<versão>.p365 --url https://plant
 
 Compilando por conta própria (`npm run build`), assine com a sua chave: `keygen --out ~/.plantao365` (uma vez; imprime a chave pública a cadastrar) e `sign <arquivo>.p365 --key ~/.plantao365/plugin-signing.pem`.
 
-Depois do install, um gestor habilita o plugin em **Configuração › Plugins**.
+Sem marcar **Habilitar após instalar**, um gestor habilita o plugin em **Configuração › Plugins**. Menu e telas atualizam na aba que fez a ação; outras abas e usuários precisam recarregar a página. Atualizar é instalar o pacote da versão nova: com o plugin habilitado, ela entra na hora, sem reiniciar a API.
+
+## Comportamento no kernel
+
+- **Eventos**: o e-mail de boas-vindas (`team.member_added`) só é entregue se o plugin estiver ativo quando o evento é processado; evento processado com o plugin desabilitado não é reenviado depois. Falha tem até 5 tentativas.
+- **Migrações**: rodam uma vez entre réplicas (advisory lock), no schema `plugin_emergency_contacts`.
+- **Remover**: mantém os dados; remover com `purge` apaga o schema, sem volta.
+- **Auditoria**: ações do plugin entram no `audit_log` com o prefixo `emergency-contacts.`.
+- **Loja**: desligada até a v3; a instalação é só manual.
+
+Operação completa: [Plugins: operação](https://github.com/plantao365/app/wiki/Plugins-Operacao).
 
 ## Estrutura
 
@@ -73,7 +88,7 @@ Depois do install, um gestor habilita o plugin em **Configuração › Plugins**
 
 O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Os `.tgz` atuais foram gerados da branch `feat/plugin-permissions` do Plantão365 (contrato 2.0.0, ainda sem release) e devem ser refeitos a partir da versão publicada. Quando o Plantão365 publicar os dois no GitHub Packages, troque as dependências `file:vendor/...` pela versão publicada.
 
-Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/app/wiki/Plugins-Guia-do-Autor).
+Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/app/wiki/Plugins-Guia-do-Autor); contrato do kernel: [Plugins: contrato](https://github.com/plantao365/app/wiki/Plugins-Contrato).
 
 ## Desenvolvimento
 
