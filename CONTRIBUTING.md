@@ -60,7 +60,7 @@ O release usa o secret `PLUGIN_SIGNING_KEY` do repositório (chave privada Ed255
 
 ```sh
 npx plantao-plugin keygen --out ~/.plantao365-publisher   # imprime a chave pública
-gh secret set PLUGIN_SIGNING_KEY --repo plantao365/plugin-emergency-contacts < ~/.plantao365-publisher/plugin-signing.pem
+gh secret set PLUGIN_SIGNING_KEY --repo plantao365/emergency-contacts-plugin < ~/.plantao365-publisher/plugin-signing.pem
 ```
 
 Guarde a chave privada em um cofre e divulgue a pública: é ela que cada instância cadastra. Rodar o `keygen` na mesma pasta sobrescreve a chave, e trocá-la obriga as instâncias a cadastrar a nova.

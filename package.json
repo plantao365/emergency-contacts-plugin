@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/plantao365/plugin-emergency-contacts.git"
+    "url": "git+https://github.com/plantao365/emergency-contacts-plugin.git"
   },
   "files": [
     "*.p365",
