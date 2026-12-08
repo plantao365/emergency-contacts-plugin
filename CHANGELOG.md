@@ -1,3 +1,12 @@
+# [v2.0.0](https://github.com/plantao365/emergency-contacts-plugin/compare/v1.1.0...v2.0.0) (2026-12-08)
+
+## 🐛 Bug Fixes
+- [`33d9796`](https://github.com/plantao365/emergency-contacts-plugin/commit/33d9796)  fix(deps): atualiza integrity dos SDKs vendorizados no package-lock 
+- [`e0d910d`](https://github.com/plantao365/emergency-contacts-plugin/commit/e0d910d)  fix(release): aponta o repositório para emergency-contacts-plugin 
+
+## 💥 Breaking Changes
+- [`d9ecff2`](https://github.com/plantao365/emergency-contacts-plugin/commit/d9ecff2)  feat(plugin): permissões por papel e contrato do kernel 2.0.0 (Issues: [`plantao365/app#106`](https://github.com/plantao365/app/issues/106))
+
 # [v1.1.0](https://github.com/plantao365/plugin-emergency-contacts/compare/v1.0.1...v1.1.0) (2026-11-28)
 
 ## ✨ New Features
