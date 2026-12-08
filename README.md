@@ -81,7 +81,7 @@ Operação completa: [Plugins: operação](https://github.com/plantao365/app/wik
 | `server/contacts.ts`     | Regras e SQL, no schema `plugin_emergency_contacts`           |
 | `web/index.tsx`          | Rotas em `/ext/emergency-contacts`, menu e slot               |
 | `web/vite.config.ts`     | Remote Module Federation; mantenha o `root` **absoluto**      |
-| `migrations/`            | Pares `NNNN_nome.up.sql` / `.down.sql`                        |
+| `migrations/`            | Pares `NNNN_nome.up.sql` / `.down.sql`, idempotentes (`if not exists` / `if exists`) |
 | `vendor/`                | SDKs empacotados até a publicação deles                       |
 
 ## SDKs
