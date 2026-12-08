@@ -6,11 +6,13 @@ import {
   FormActions,
   FormPage,
   FormSection,
+  usePermissions,
 } from '@plantao365/web-sdk';
 import {
   apiPath,
   CONTACTS_PATH,
   EMPTY_CONTACT,
+  PERMISSION,
   validateContact,
   type Contact,
   type ContactErrors,
@@ -28,6 +30,7 @@ export function ContactForm() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === undefined;
   const navigate = useNavigate();
+  const canDelete = usePermissions().can(PERMISSION.delete);
   const [values, setValues] = useState<ContactValues | null>(isNew ? EMPTY_CONTACT : null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -155,7 +158,7 @@ export function ContactForm() {
         <FormActions
           busy={busy}
           onCancel={back}
-          onDelete={isNew ? undefined : () => setConfirmingDelete(true)}
+          onDelete={isNew || !canDelete ? undefined : () => setConfirmingDelete(true)}
         />
       </FormPage>
       {confirmingDelete && (

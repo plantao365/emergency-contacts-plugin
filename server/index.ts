@@ -18,6 +18,15 @@ interface TeamMemberPayload {
 
 const REVIEW_JOB_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
+/** Permissões declaradas em plantao365.plugin.json (o kernel prefixa com o id do plugin). */
+const PERMISSION = {
+  view: 'emergency-contacts.contact:view',
+  viewNotes: 'emergency-contacts.contact:view-notes',
+  create: 'emergency-contacts.contact:create',
+  edit: 'emergency-contacts.contact:edit',
+  delete: 'emergency-contacts.contact:delete',
+} as const;
+
 /**
  * Contatos de emergência por equipe: CRUD em /api/extensions/emergency-contacts/contacts,
  * e-mail com os contatos a quem entra na equipe e marcação de contatos a revisar (na ativação
@@ -38,16 +47,16 @@ export default definePlugin({
     const invalid = (c: Context<PluginEnv>, errors: string[]) =>
       c.json({ error: 'validation_error', message: errors.join(' '), details: errors }, 422);
 
-    router.get('/contacts', auth.requireAuth(), async (c) => {
+    router.get('/contacts', auth.requirePermission(PERMISSION.view), async (c) => {
       const teamId = teamOf(c);
       if (!teamId) return noTeam(c);
       const contacts = await ctx.withSchema((tx) => listContacts(tx, teamId));
-      // Observações são só do gestor: membro e convidado não recebem o campo.
-      if (c.get('user')!.role === 'manager') return c.json({ contacts });
+      // Observações exigem a permissão própria; sem ela o campo nem sai da API.
+      if (c.get('user')!.permissions.includes(PERMISSION.viewNotes)) return c.json({ contacts });
       return c.json({ contacts: contacts.map(({ notes: _, ...contact }) => contact) });
     });
 
-    router.get('/contacts/:id', auth.requireRole('manager'), async (c) => {
+    router.get('/contacts/:id', auth.requirePermission(PERMISSION.edit), async (c) => {
       const teamId = teamOf(c);
       const id = c.req.param('id');
       if (!teamId) return noTeam(c);
@@ -56,7 +65,7 @@ export default definePlugin({
       return contact ? c.json({ contact }) : notFound(c);
     });
 
-    router.post('/contacts', auth.requireRole('manager'), async (c) => {
+    router.post('/contacts', auth.requirePermission(PERMISSION.create), async (c) => {
       const teamId = teamOf(c);
       if (!teamId) return noTeam(c);
       const { value, errors } = parseContact(await c.req.json().catch(() => null));
@@ -75,7 +84,7 @@ export default definePlugin({
       return c.json({ contact, message: 'Contato criado.' }, 201);
     });
 
-    router.put('/contacts/:id', auth.requireRole('manager'), async (c) => {
+    router.put('/contacts/:id', auth.requirePermission(PERMISSION.edit), async (c) => {
       const teamId = teamOf(c);
       const id = c.req.param('id');
       if (!teamId) return noTeam(c);
@@ -104,7 +113,7 @@ export default definePlugin({
       return contact ? c.json({ contact, message: 'Contato salvo.' }) : notFound(c);
     });
 
-    router.delete('/contacts/:id', auth.requireRole('manager'), async (c) => {
+    router.delete('/contacts/:id', auth.requirePermission(PERMISSION.delete), async (c) => {
       const teamId = teamOf(c);
       const id = c.req.param('id');
       if (!teamId) return noTeam(c);

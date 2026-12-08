@@ -1,5 +1,6 @@
 -- Roda no schema plugin_emergency_contacts (search_path do kernel).
-create table contacts (
+-- Idempotente: reaplicar sobre schema parcialmente migrado não falha.
+create table if not exists contacts (
   id uuid primary key default gen_random_uuid(),
   team_id uuid not null,
   name text not null,
@@ -12,4 +13,4 @@ create table contacts (
   updated_at timestamptz not null default now()
 );
 
-create index contacts_team_idx on contacts (team_id, name);
+create index if not exists contacts_team_idx on contacts (team_id, name);

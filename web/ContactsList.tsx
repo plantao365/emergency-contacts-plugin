@@ -8,14 +8,16 @@ import {
   Pagination,
   PluginPage,
   usePagination,
-  useRole,
+  usePermissions,
 } from '@plantao365/web-sdk';
-import { apiPath, CONTACTS_NEW_PATH, contactPath, type Contact } from './types';
+import { apiPath, CONTACTS_NEW_PATH, contactPath, PERMISSION, type Contact } from './types';
 
-/** Listagem dos contatos da equipe ativa; gestor cria e edita, os demais só consultam. */
+/** Listagem dos contatos da equipe ativa; criar e editar dependem das permissões do papel. */
 export function ContactsList() {
   const navigate = useNavigate();
-  const canEdit = useRole() === 'manager';
+  const { can } = usePermissions();
+  const canEdit = can(PERMISSION.edit);
+  const canCreate = can(PERMISSION.create);
   const [items, setItems] = useState<Contact[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -43,7 +45,7 @@ export function ContactsList() {
   }, [items, search, review]);
   const pager = usePagination(visible, `${search}|${review}`);
 
-  const cta = canEdit ? (
+  const cta = canCreate ? (
     <Link to={CONTACTS_NEW_PATH} className="btn primary">
       Novo contato
     </Link>
