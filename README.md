@@ -18,10 +18,8 @@ Quem acionar em incidente, por equipe. É também o **plugin de referência** do
 
 ## Requisitos
 
-- Plantão365 com o kernel de plugins na versão 2.0.0 ou mais nova (contrato `^2.0.0`, o das permissões por papel). Esta versão do plugin não instala em kernel 1.x.
+- Plantão365 2.0.0 ou mais novo, com o kernel de plugins na versão 2.0.0 ou mais nova (contrato `^2.0.0`, o das permissões por papel). Esta versão do plugin não instala em kernel 1.x.
 - Node 22 ou mais novo.
-
-> O Plantão365 2.0.0 está em release candidate (`v2.0.0-rc.*` nos [releases do app](https://github.com/plantao365/app/releases)); a versão estável ainda não saiu.
 
 ## Permissões
 
@@ -46,25 +44,25 @@ Para reproduzir o comportamento da versão anterior: Gestor com as cinco; Membro
 
 ## Instalar na sua instância
 
-Cada instância só aceita pacotes assinados por uma chave que ela confia. Antes de instalar, cadastre a chave pública do publicador em **Configuração › Plugins › Chaves** (ou em `PLUGIN_PUBLIC_KEYS`).
+O Plantão365 2.0 não verifica assinatura de pacote: a barreira é o aceite do risco (o plugin executa código no servidor). O release ainda publica o `.p365.sig` para quando a verificação voltar (milestone "Marketplace de plugins"); hoje ele pode ser ignorado.
 
-Baixe o `.p365` e o `.p365.sig` do [último release](https://github.com/plantao365/emergency-contacts-plugin/releases/latest) e envie os dois em **Configuração › Plugins › Instalados › Instalar de arquivo**; o aviso de risco pede confirmação e **Habilitar após instalar** já ativa o plugin. Quem tem `plugin:install` (por padrão, o Gestor) pode instalar. Troque `<versão>` abaixo pela versão do arquivo.
+Baixe o `.p365` do [último release](https://github.com/plantao365/emergency-contacts-plugin/releases/latest) e envie em **Configuração › Plugins › Instalados › Instalar de arquivo**; a revisão mostra a compatibilidade e os acessos ao core que o plugin pede, o aviso de risco pede confirmação e **Habilitar após instalar** já ativa o plugin. Quem tem `plugin:install` (por padrão, o Gestor) pode instalar. Troque `<versão>` abaixo pela versão do arquivo.
 
 Os mesmos arquivos também estão no [GitHub Packages](https://github.com/plantao365/emergency-contacts-plugin/pkgs/npm/plugin-emergency-contacts). O registro exige um token com `read:packages` no `~/.npmrc` (`//npm.pkg.github.com/:_authToken=SEU_TOKEN`):
 
 ```sh
 npm pack @plantao365/plugin-emergency-contacts --@plantao365:registry=https://npm.pkg.github.com
-tar -xzf plantao365-plugin-emergency-contacts-<versão>.tgz --strip-components=1 package/emergency-contacts-<versão>.p365 package/emergency-contacts-<versão>.p365.sig
+tar -xzf plantao365-plugin-emergency-contacts-<versão>.tgz --strip-components=1 package/emergency-contacts-<versão>.p365
 ```
 
-Pela linha de comando, com o `.sig` ao lado do pacote e `PLUGIN_INSTALL_TOKEN` definido na API:
+Pela linha de comando, com `PLUGIN_INSTALL_TOKEN` definido na API (`--accept-risk` confirma o aceite do risco; este plugin não pede acessos ao core, então não precisa de `--grant-all`):
 
 ```sh
 npm ci
-npx plantao-plugin install emergency-contacts-<versão>.p365 --url https://plantao.exemplo --token "$PLANTAO365_PLUGIN_TOKEN"
+npx plantao-plugin install emergency-contacts-<versão>.p365 --url https://plantao.exemplo --token "$PLANTAO365_PLUGIN_TOKEN" --accept-risk
 ```
 
-Compilando por conta própria (`npm run build`), assine com a sua chave: `keygen --out ~/.plantao365` (uma vez; imprime a chave pública a cadastrar) e `sign <arquivo>.p365 --key ~/.plantao365/plugin-signing.pem`.
+Compilando por conta própria: `npm run build` gera o `.p365` na raiz.
 
 Sem marcar **Habilitar após instalar**, quem tem `plugin:enable` habilita o plugin em **Configuração › Plugins**. Menu e telas atualizam na aba que fez a ação; outras abas e usuários precisam recarregar a página. Atualizar é instalar o pacote da versão nova: com o plugin habilitado, ela entra na hora, sem reiniciar a API.
 
@@ -94,7 +92,7 @@ Operação completa: [Plugins: operação](https://github.com/plantao365/app/wik
 
 ## SDKs
 
-O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Os `.tgz` atuais (1.30.0) foram gerados a partir do core do Plantão365; refaça-os quando o contrato mudar. Quando o Plantão365 publicar os dois no GitHub Packages, troque as dependências `file:vendor/...` pela versão publicada.
+O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Os `.tgz` atuais (1.30.0) foram gerados a partir do core do Plantão365; refaça-os quando o contrato mudar. O Plantão365 já publica os dois no GitHub Packages (a partir da 2.0.0); este plugin segue com os `.tgz` até trocar as dependências `file:vendor/...` pela versão publicada.
 
 Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/app/wiki/Plugins-Guia-do-Autor); contrato do kernel: [Plugins: contrato](https://github.com/plantao365/app/wiki/Plugins-Contrato).
 
