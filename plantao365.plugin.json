@@ -3,7 +3,21 @@
   "name": "Contatos de emergência",
   "version": "2.0.0",
   "description": "Quem acionar em incidente, por equipe. Plugin de referência do kernel.",
-  "kernelApi": "^2.0.0",
+  "kernelApi": "^2.9.0",
+  "requires": [
+    {
+      "scope": "members:read",
+      "reason": "Achar o membro que entrou na equipe para enviar os contatos."
+    },
+    {
+      "scope": "members:email",
+      "reason": "Obter o e-mail do membro que entrou, destinatário do aviso."
+    },
+    {
+      "scope": "teams:read",
+      "reason": "Citar o nome da equipe no e-mail de boas-vindas."
+    }
+  ],
   "guestReadPaths": ["/contacts"],
   "permissions": [
     {
