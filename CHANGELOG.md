@@ -1,3 +1,8 @@
+# [v2.1.0](https://github.com/plantao365/emergency-contacts-plugin/compare/v2.0.0...v2.1.0) (2026-12-21)
+
+## ✨ New Features
+- [`4eaa97f`](https://github.com/plantao365/emergency-contacts-plugin/commit/4eaa97f)  feat(server): lê membro e equipe pelo contrato público do core
+
 # [v2.0.0](https://github.com/plantao365/emergency-contacts-plugin/compare/v1.1.0...v2.0.0) (2026-12-08)
 
 ## 🐛 Bug Fixes
