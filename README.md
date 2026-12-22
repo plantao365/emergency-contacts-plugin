@@ -18,8 +18,9 @@ Quem acionar em incidente, por equipe. É também o **plugin de referência** do
 
 ## Requisitos
 
-- Plantão365 2.0.0 ou mais novo, com o kernel de plugins na versão 2.0.0 ou mais nova (contrato `^2.0.0`, o das permissões por papel). Esta versão do plugin não instala em kernel 1.x.
+- Plantão365 2.8.0 ou mais novo, com o kernel de plugins na versão 2.9.0 (`kernelApi` `^2.9.0`). Em kernel anterior esta versão do plugin não instala.
 - Node 22 ou mais novo.
+- Três acessos ao core, declarados em `requires` e autorizados pelo administrador na instalação: `members:read` (achar quem entrou na equipe), `members:email` (destinatário do aviso) e `teams:read` (nome da equipe no e-mail). O plugin lê esses dados pelo `ctx.core`, não direto das tabelas.
 
 ## Permissões
 
@@ -55,11 +56,11 @@ npm pack @plantao365/plugin-emergency-contacts --@plantao365:registry=https://np
 tar -xzf plantao365-plugin-emergency-contacts-<versão>.tgz --strip-components=1 package/emergency-contacts-<versão>.p365
 ```
 
-Pela linha de comando, com `PLUGIN_INSTALL_TOKEN` definido na API (`--accept-risk` confirma o aceite do risco; este plugin não pede acessos ao core, então não precisa de `--grant-all`):
+Pela linha de comando, com `PLUGIN_INSTALL_TOKEN` definido na API (`--accept-risk` confirma o aceite do risco; `--grant-all` autoriza os três acessos ao core):
 
 ```sh
 npm ci
-npx plantao-plugin install emergency-contacts-<versão>.p365 --url https://plantao.exemplo --token "$PLANTAO365_PLUGIN_TOKEN" --accept-risk
+npx plantao-plugin install emergency-contacts-<versão>.p365 --url https://plantao.exemplo --token "$PLANTAO365_PLUGIN_TOKEN" --accept-risk --grant-all
 ```
 
 Compilando por conta própria: `npm run build` gera o `.p365` na raiz.
@@ -92,7 +93,7 @@ Operação completa: [Plugins: operação](https://github.com/plantao365/app/wik
 
 ## SDKs
 
-O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Os `.tgz` atuais (1.30.0) foram gerados a partir do core do Plantão365; refaça-os quando o contrato mudar. O Plantão365 já publica os dois no GitHub Packages (a partir da 2.0.0); este plugin segue com os `.tgz` até trocar as dependências `file:vendor/...` pela versão publicada.
+O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (componentes e tokens) estão em `vendor/` como `.tgz`. Os `.tgz` atuais (2.8.0) foram gerados a partir do core do Plantão365; refaça-os quando o contrato mudar. O Plantão365 já publica os dois no GitHub Packages (a partir da 2.0.0); este plugin segue com os `.tgz` até trocar as dependências `file:vendor/...` pela versão publicada.
 
 Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/app/wiki/Plugins-Guia-do-Autor); contrato do kernel: [Plugins: contrato](https://github.com/plantao365/app/wiki/Plugins-Contrato).
 
