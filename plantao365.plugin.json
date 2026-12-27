@@ -19,6 +19,15 @@
     }
   ],
   "guestReadPaths": ["/contacts"],
+  "mcpTools": [
+    {
+      "name": "list_contacts",
+      "description": "Contatos de emergência da equipe: quem acionar em um incidente, com telefone.",
+      "path": "/contacts",
+      "permission": { "resource": "contact", "action": "view" },
+      "sharesContactData": true
+    }
+  ],
   "permissions": [
     {
       "resource": "contact",

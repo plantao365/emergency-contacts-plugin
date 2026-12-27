@@ -97,6 +97,16 @@ O `plugin-sdk` (contrato, lint de estilo e CLI `plantao-plugin`) e o `web-sdk` (
 
 Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/app/wiki/Plugins-Guia-do-Autor); contrato do kernel: [Plugins: contrato](https://github.com/plantao365/app/wiki/Plugins-Contrato).
 
+## Assistentes de IA (MCP)
+
+Consultas somente de leitura para ChatGPT, Claude Code e outros assistentes, pelo servidor MCP do Plantão365 (2.19.0 ou mais novo, com `MCP_ENABLED=true`). Em versões anteriores o app ignora o campo.
+
+| Ferramenta | O que consulta | Permissão |
+| --- | --- | --- |
+| `emergency-contacts_list_contacts` | Contatos de emergência da equipe: quem acionar em um incidente, com telefone. | Ver contatos |
+
+O administrador escolhe o que publicar na revisão do plugin ou em **Plugins → Editar**. As respostas incluem e-mail e telefone, que vão para o provedor do assistente. Como instalar e usar: [wiki do MCP](https://github.com/plantao365/app/wiki/MCP-Guia-de-Uso).
+
 ## Desenvolvimento
 
 ```sh
