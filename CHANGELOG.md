@@ -1,3 +1,8 @@
+# [v2.3.0](https://github.com/plantao365/emergency-contacts-plugin/compare/v2.2.0...v2.3.0) (2026-12-28)
+
+## ✨ New Features
+- [`8e2f9a3`](https://github.com/plantao365/emergency-contacts-plugin/commit/8e2f9a3)  feat: ferramentas de alteração para assistentes de IA (MCP)
+
 # [v2.2.0](https://github.com/plantao365/emergency-contacts-plugin/compare/v2.1.0...v2.2.0) (2026-12-27)
 
 ## ✨ New Features
