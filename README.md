@@ -99,13 +99,22 @@ Guia completo do autor: [Plugins: guia do autor](https://github.com/plantao365/a
 
 ## Assistentes de IA (MCP)
 
-Consultas somente de leitura para ChatGPT, Claude Code e outros assistentes, pelo servidor MCP do Plantão365 (2.19.0 ou mais novo, com `MCP_ENABLED=true`). Em versões anteriores o app ignora o campo.
+Consultas e alterações para ChatGPT, Claude Code e outros assistentes, pelo servidor MCP do Plantão365 com `MCP_ENABLED=true`. Consultas a partir da versão 2.19.0; alterações a partir da 2.23.0, com `MCP_WRITE_ENABLED=true`. Versões anteriores do app ignoram os campos.
 
 | Ferramenta | O que consulta | Permissão |
 | --- | --- | --- |
 | `emergency-contacts_list_contacts` | Contatos de emergência da equipe: quem acionar em um incidente, com telefone. | Ver contatos |
+| `emergency-contacts_get_contact` | Um contato com todos os campos, inclusive observações. | Editar contato |
 
-O administrador escolhe o que publicar na revisão do plugin ou em **Plugins → Editar**. As respostas incluem e-mail e telefone, que vão para o provedor do assistente. Como instalar e usar: [wiki do MCP](https://github.com/plantao365/app/wiki/MCP-Guia-de-Uso).
+| Ferramenta de alteração | O que faz | Permissão |
+| --- | --- | --- |
+| `emergency-contacts_create_contact` | Cadastra um contato. | Criar contato |
+| `emergency-contacts_update_contact` | Altera um contato, substituindo todos os campos. | Editar contato |
+| `emergency-contacts_delete_contact` | Exclui um contato. | Excluir contato |
+
+As de alteração nascem desligadas, e o assistente é orientado a pedir confirmação à pessoa antes de cada uma.
+
+O administrador escolhe o que publicar na revisão do plugin ou em **Plugins → Editar**. As consultas incluem o telefone, que vai para o provedor do assistente. Como instalar e usar: [wiki do MCP](https://github.com/plantao365/app/wiki/MCP-Guia-de-Uso).
 
 ## Desenvolvimento
 

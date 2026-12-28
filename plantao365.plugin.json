@@ -26,6 +26,68 @@
       "path": "/contacts",
       "permission": { "resource": "contact", "action": "view" },
       "sharesContactData": true
+    },
+    {
+      "name": "get_contact",
+      "description": "Um contato com todos os campos, inclusive observações. Use antes de update_contact.",
+      "path": "/contacts/:id",
+      "permission": { "resource": "contact", "action": "edit" },
+      "sharesContactData": true
+    }
+  ],
+  "mcpWriteTools": [
+    {
+      "name": "create_contact",
+      "description": "Cadastra um contato de emergência na equipe.",
+      "method": "POST",
+      "path": "/contacts",
+      "permission": { "resource": "contact", "action": "create" },
+      "input": [
+        { "name": "name", "type": "string", "required": true, "description": "Nome" },
+        {
+          "name": "phone",
+          "type": "string",
+          "required": true,
+          "description": "Telefone, de 8 a 20 dígitos"
+        },
+        { "name": "role", "type": "string", "description": "Função (ex.: Infraestrutura)" },
+        { "name": "notes", "type": "string", "description": "Observações" }
+      ]
+    },
+    {
+      "name": "update_contact",
+      "description": "Altera um contato de emergência. Substitui todos os campos: consulte get_contact e repita o valor atual do que não muda.",
+      "method": "PUT",
+      "path": "/contacts/:id",
+      "permission": { "resource": "contact", "action": "edit" },
+      "input": [
+        { "name": "name", "type": "string", "required": true, "description": "Nome" },
+        {
+          "name": "phone",
+          "type": "string",
+          "required": true,
+          "description": "Telefone, de 8 a 20 dígitos"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": true,
+          "description": "Função; vazio apaga"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "required": true,
+          "description": "Observações; vazio apaga"
+        }
+      ]
+    },
+    {
+      "name": "delete_contact",
+      "description": "Exclui um contato de emergência da equipe.",
+      "method": "DELETE",
+      "path": "/contacts/:id",
+      "permission": { "resource": "contact", "action": "delete" }
     }
   ],
   "permissions": [
