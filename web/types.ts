@@ -11,6 +11,7 @@ export const contactPath = (id: string) => `${CONTACTS_PATH}/${id}`;
 /** Permissões declaradas em plantao365.plugin.json (o kernel prefixa com o id do plugin). */
 export const PERMISSION = {
   view: `${PLUGIN_ID}.contact:view`,
+  viewNotes: `${PLUGIN_ID}.contact:view-notes`,
   create: `${PLUGIN_ID}.contact:create`,
   edit: `${PLUGIN_ID}.contact:edit`,
   delete: `${PLUGIN_ID}.contact:delete`,

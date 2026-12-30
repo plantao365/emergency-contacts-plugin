@@ -101,7 +101,7 @@
       "resource": "contact",
       "action": "view-notes",
       "label": "Ver observações dos contatos",
-      "description": "Ver o campo de observações na lista de contatos."
+      "description": "Ver o campo de observações dos contatos — na listagem, no detalhe e via MCP. Sem esta permissão o campo não sai da API nem pode ser alterado."
     },
     {
       "resource": "contact",

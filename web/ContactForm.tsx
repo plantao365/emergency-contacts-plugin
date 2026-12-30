@@ -30,7 +30,10 @@ export function ContactForm() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === undefined;
   const navigate = useNavigate();
-  const canDelete = usePermissions().can(PERMISSION.delete);
+  const perms = usePermissions();
+  const canDelete = perms.can(PERMISSION.delete);
+  // Sem view-notes o campo observações nem aparece (a API também não o devolve nem o altera).
+  const canViewNotes = perms.can(PERMISSION.viewNotes);
   const [values, setValues] = useState<ContactValues | null>(isNew ? EMPTY_CONTACT : null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -143,16 +146,18 @@ export function ContactForm() {
                 {fieldError(f.key)}
               </label>
             ))}
-            <label className="ui-field ui-field--wide">
-              Observações
-              <textarea
-                rows={3}
-                value={values.notes}
-                aria-invalid={errors.notes ? true : undefined}
-                onChange={(e) => set({ notes: e.target.value })}
-              />
-              {fieldError('notes')}
-            </label>
+            {canViewNotes && (
+              <label className="ui-field ui-field--wide">
+                Observações
+                <textarea
+                  rows={3}
+                  value={values.notes}
+                  aria-invalid={errors.notes ? true : undefined}
+                  onChange={(e) => set({ notes: e.target.value })}
+                />
+                {fieldError('notes')}
+              </label>
+            )}
           </div>
         </FormSection>
         <FormActions

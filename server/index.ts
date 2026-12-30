@@ -16,6 +16,20 @@ interface TeamMemberPayload {
   userId: string;
 }
 
+/**
+ * Payload do audit sem o campo protegido por `contact:view-notes` (observações):
+ * nome/função/telefone bastam para rastrear a mudança, sem persistir a PII sensível em claro.
+ */
+const auditPayload = (c: {
+  name: string;
+  phone: string;
+  role: string;
+  notes: string;
+}) => {
+  const { notes: _notes, ...rest } = c;
+  return rest;
+};
+
 const REVIEW_JOB_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 /** Permissões declaradas em plantao365.plugin.json (o kernel prefixa com o id do plugin). */
@@ -81,7 +95,12 @@ export default definePlugin({
         const contact = await ctx.withSchema((tx) =>
           getContact(tx, teamId, id),
         );
-        return contact ? c.json({ contact }) : notFound(c);
+        if (!contact) return notFound(c);
+        // Observações exigem a permissão própria em TODO endpoint, não só na listagem.
+        if (c.get("user")!.permissions.includes(PERMISSION.viewNotes))
+          return c.json({ contact });
+        const { notes: _notes, ...rest } = contact;
+        return c.json({ contact: rest });
       },
     );
 
@@ -102,7 +121,7 @@ export default definePlugin({
             action: "contact.create",
             entityType: "emergency_contact",
             entityId: created.id,
-            after: value,
+            after: auditPayload(value),
           });
           return created;
         });
@@ -125,19 +144,19 @@ export default definePlugin({
         const contact = await ctx.withSchema(async (tx) => {
           const before = await getContact(tx, teamId, id);
           if (!before) return null;
-          const updated = await updateContact(tx, teamId, id, value);
+          // Sem view-notes o usuário não vê as observações; então também não as altera:
+          // preserva o valor atual em vez de sobrescrever com o que veio do cliente.
+          const toSave = c.get("user")!.permissions.includes(PERMISSION.viewNotes)
+            ? value
+            : { ...value, notes: before.notes };
+          const updated = await updateContact(tx, teamId, id, toSave);
           await ctx.audit(tx, {
             actorId: c.get("user")!.id,
             action: "contact.update",
             entityType: "emergency_contact",
             entityId: id,
-            before: {
-              name: before.name,
-              phone: before.phone,
-              role: before.role,
-              notes: before.notes,
-            },
-            after: value,
+            before: auditPayload(before),
+            after: auditPayload(value),
           });
           return updated;
         });
