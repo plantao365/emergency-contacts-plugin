@@ -1,3 +1,8 @@
+# [v2.3.1](https://github.com/plantao365/emergency-contacts-plugin/compare/v2.3.0...v2.3.1) (2026-12-30)
+
+## 🐛 Bug Fixes
+- [`0ca6aad`](https://github.com/plantao365/emergency-contacts-plugin/commit/0ca6aad)  fix: exige view-notes para ver/editar observações e tira PII do audit
+
 # [v2.3.0](https://github.com/plantao365/emergency-contacts-plugin/compare/v2.2.0...v2.3.0) (2026-12-28)
 
 ## ✨ New Features
