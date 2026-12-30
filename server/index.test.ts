@@ -25,15 +25,19 @@ async function activate(settings: Record<string, unknown>, core?: unknown) {
   };
   const info = vi.fn();
   const get = vi.fn();
+  const post = vi.fn();
+  const put = vi.fn();
+  const audit = vi.fn();
   const subscribe = vi.fn();
   const enqueueEmail = vi.fn();
   const requirePermission = vi.fn((...keys: string[]) => ({ guard: keys }));
   await plugin.setup({
     settings,
-    router: { get, post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+    router: { get, post, put, delete: vi.fn() },
     auth: { requireAuth: vi.fn(), requirePermission },
     events: { subscribe },
     enqueueEmail,
+    audit,
     core,
     jobs: { register: (job: PluginJob) => jobs.push(job) },
     withSchema: (fn: (t: unknown) => unknown) => Promise.resolve(fn(tx)),
@@ -44,6 +48,9 @@ async function activate(settings: Record<string, unknown>, core?: unknown) {
     jobs,
     info,
     get,
+    post,
+    put,
+    audit,
     requirePermission,
     subscribe,
     enqueueEmail,
@@ -116,6 +123,109 @@ describe("permissões das rotas", () => {
     for (const key of used) expect(declared).toContain(key);
     expect(declared).toContain("emergency-contacts.contact:view-notes");
     expect(get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("POST /contacts: audit", () => {
+  it("não grava as observações (PII protegida por view-notes) no audit", async () => {
+    const { post, audit } = await activate({});
+    const handler = post.mock.calls
+      .find(([path]) => path === "/contacts")!
+      .at(-1);
+    const vars: Record<string, unknown> = {
+      teamId: "t1",
+      user: { id: "u9", permissions: [] },
+    };
+    await handler({
+      get: (key: string) => vars[key],
+      req: {
+        json: () =>
+          Promise.resolve({
+            name: "Plantão NOC",
+            phone: "+55 11 4000-1234",
+            role: "Infra",
+            notes: "Senha do cofre com o líder",
+          }),
+      },
+      json: (body: unknown) => body,
+    });
+    expect(audit).toHaveBeenCalledTimes(1);
+    const [, entry] = audit.mock.calls[0]!;
+    expect(entry.action).toBe("contact.create");
+    expect(entry.after).toEqual({
+      name: "Plantão NOC",
+      phone: "+55 11 4000-1234",
+      role: "Infra",
+    });
+    expect("notes" in entry.after).toBe(false);
+  });
+});
+
+describe("GET /contacts/:id: observações", () => {
+  const ID = "11111111-1111-1111-1111-111111111111";
+  it.each([
+    ["com view-notes", ["emergency-contacts.contact:view-notes"], true],
+    ["sem view-notes (só edit)", ["emergency-contacts.contact:edit"], false],
+  ])("%s: o detalhe traz observações: %s", async (_, permissions, sees) => {
+    const { get } = await activate({});
+    const handler = get.mock.calls
+      .find(([path]) => path === "/contacts/:id")!
+      .at(-1);
+    const vars: Record<string, unknown> = {
+      teamId: "t1",
+      user: { permissions },
+    };
+    const { contact } = await handler({
+      get: (key: string) => vars[key],
+      req: { param: () => ID },
+      json: (body: unknown) => body,
+    });
+    expect(contact.name).toBe(ROW.name);
+    expect("notes" in contact).toBe(sees);
+  });
+});
+
+describe("PUT /contacts/:id: observações", () => {
+  const ID = "11111111-1111-1111-1111-111111111111";
+  const savedNotes = async (permissions: string[]) => {
+    const { put, queries } = await activate({});
+    const handler = put.mock.calls
+      .find(([path]) => path === "/contacts/:id")!
+      .at(-1);
+    const vars: Record<string, unknown> = {
+      teamId: "t1",
+      user: { id: "u9", permissions },
+    };
+    await handler({
+      get: (key: string) => vars[key],
+      req: {
+        param: () => ID,
+        json: () =>
+          Promise.resolve({
+            name: "Plantão NOC",
+            phone: "+55 11 4000-1234",
+            role: "Infra",
+            notes: "valor enviado pelo cliente",
+          }),
+      },
+      json: (body: unknown) => body,
+    });
+    // update contacts set name,phone,role,notes ... where id, team_id → 6 params; notes é o 4º.
+    const update = queries.find((p) => p.length === 6)!;
+    return update[3];
+  };
+
+  it("sem view-notes preserva as observações atuais (não sobrescreve)", async () => {
+    expect(await savedNotes(["emergency-contacts.contact:edit"])).toBe(ROW.notes);
+  });
+
+  it("com view-notes salva o valor enviado", async () => {
+    expect(
+      await savedNotes([
+        "emergency-contacts.contact:edit",
+        "emergency-contacts.contact:view-notes",
+      ]),
+    ).toBe("valor enviado pelo cliente");
   });
 });
 
